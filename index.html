@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Défi 30×30×30 — Suivi Sportif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            orange: '#f97316',
+                            emerald: '#10b981',
+                            blue: '#3b82f6',
+                            slate: '#0f172a',
+                            card: '#1e293b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b1120;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Smooth progress bar transitions */
+        .progress-fill {
+            transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        /* Subtle pulse for celebratory banner */
+        @keyframes softBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-soft-bounce {
+            animation: softBounce 0.5s ease-in-out;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center pb-24">
+
+    <!-- Container Mobile-First -->
+    <div class="w-full max-w-md px-4 pt-5 space-y-5">
+
+        <!-- Header -->
+        <header class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-orange-400 via-amber-300 to-emerald-400 bg-clip-text text-transparent">
+                    Défi 30×30×30
+                </h1>
+                <p class="text-xs text-slate-400 font-medium" id="header-subtitle">Objectif : 10 950 / exercice</p>
+            </div>
+            <button id="btn-open-settings" aria-label="Paramètres" class="p-2.5 rounded-2xl bg-slate-800/80 border border-slate-700/70 text-slate-200 hover:bg-slate-700 active:scale-95 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+            </button>
+        </header>
+
+        <!-- Dynamic Motivation Banner -->
+        <section id="motivation-banner" class="rounded-3xl p-4 border shadow-lg transition-all duration-300 bg-slate-800/80 border-slate-700/70">
+            <div class="flex items-start gap-3">
+                <div id="motivation-icon" class="text-2xl flex-shrink-0 mt-0.5">🔥</div>
+                <div class="flex-1 min-w-0">
+                    <h2 id="motivation-title" class="text-sm font-bold text-white">Prêt pour ta séance ?</h2>
+                    <p id="motivation-text" class="text-xs text-slate-300 mt-1 leading-relaxed">
+                        Chaque répétition compte. Entre ton score du jour pour suivre ta progression !
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Global Status Card -->
+        <section class="rounded-3xl p-4 bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700/70 shadow-xl">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <p class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Statut global</p>
+                    <p class="text-xs text-slate-300 mt-0.5">Jour <span id="days-elapsed" class="font-bold text-white">1</span> • Attendu : <span id="expected-total" class="font-bold text-white">90</span> rép.</p>
+                </div>
+                <span id="global-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-700 text-slate-200">
+                    À jour
+                </span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-slate-800/70 rounded-2xl p-2.5 border border-slate-700/50">
+                    <p class="text-[10px] text-slate-400 font-medium">Pompes</p>
+                    <p id="badge-pushups" class="text-xs font-bold mt-1 text-emerald-400">À jour</p>
+                </div>
+                <div class="bg-slate-800/70 rounded-2xl p-2.5 border border-slate-700/50">
+                    <p class="text-[10px] text-slate-400 font-medium">Squats</p>
+                    <p id="badge-squats" class="text-xs font-bold mt-1 text-emerald-400">À jour</p>
+                </div>
+                <div class="bg-slate-800/70 rounded-2xl p-2.5 border border-slate-700/50">
+                    <p class="text-[10px] text-slate-400 font-medium">Abdos</p>
+                    <p id="badge-abs" class="text-xs font-bold mt-1 text-emerald-400">À jour</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Annual Progress Bars -->
+        <section class="rounded-3xl p-4 bg-slate-800/70 border border-slate-700/70 space-y-4">
+            <h2 class="text-sm font-bold text-slate-200">Progression annuelle (10 950 / exo)</h2>
+
+            <!-- Pushups -->
+            <div class="space-y-1.5">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="font-semibold text-orange-400 flex items-center gap-1.5">💪 Pompes</span>
+                    <span class="text-slate-300 font-medium"><span id="total-pushups" class="text-white font-bold">0</span> / 10 950 (<span id="pct-pushups">0%</span>)</span>
+                </div>
+                <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700/50">
+                    <div id="bar-pushups" class="progress-fill h-full bg-gradient-to-r from-orange-500 to-amber-400 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Squats -->
+            <div class="space-y-1.5">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="font-semibold text-blue-400 flex items-center gap-1.5">🦵 Squats</span>
+                    <span class="text-slate-300 font-medium"><span id="total-squats" class="text-white font-bold">0</span> / 10 950 (<span id="pct-squats">0%</span>)</span>
+                </div>
+                <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700/50">
+                    <div id="bar-squats" class="progress-fill h-full bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Abs -->
+            <div class="space-y-1.5">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="font-semibold text-emerald-400 flex items-center gap-1.5">🔥 Abdos</span>
+                    <span class="text-slate-300 font-medium"><span id="total-abs" class="text-white font-bold">0</span> / 10 950 (<span id="pct-abs">0%</span>)</span>
+                </div>
+                <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700/50">
+                    <div id="bar-abs" class="progress-fill h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation Tabs (Saisie / Historique) -->
+        <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-800/80 border border-slate-700/70">
+            <button id="tab-log" class="py-2.5 text-xs font-bold rounded-xl bg-slate-700 text-white shadow transition">
+                ➕ Saisie du jour
+            </button>
+            <button id="tab-history" class="py-2.5 text-xs font-bold rounded-xl text-slate-400 hover:text-white transition">
+                📅 Historique (7j)
+            </button>
+        </div>
+
+        <!-- Tab Content: Daily Input Form -->
+        <section id="panel-log" class="rounded-3xl p-4 bg-slate-800/70 border border-slate-700/70 space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-white">Aujourd'hui</h2>
+                <input type="date" id="entry-date" class="bg-slate-900 text-slate-200 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-700 focus:outline-none focus:border-orange-500">
+            </div>
+
+            <!-- Pushups Input -->
+            <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-700/50 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <label for="input-pushups" class="text-xs font-bold text-orange-400">💪 Pompes</label>
+                    <input type="number" id="input-pushups" min="0" value="0" class="w-20 text-right bg-slate-800 text-white font-bold text-sm px-3 py-1.5 rounded-xl border border-slate-600 focus:outline-none focus:border-orange-400">
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button type="button" data-target="input-pushups" data-add="5" class="quick-add py-2 rounded-xl bg-slate-800 hover:bg-orange-500/20 border border-slate-700 text-orange-300 text-xs font-bold active:scale-95 transition">+5</button>
+                    <button type="button" data-target="input-pushups" data-add="10" class="quick-add py-2 rounded-xl bg-slate-800 hover:bg-orange-500/20 border border-slate-700 text-orange-300 text-xs font-bold active:scale-95 transition">+10</button>
+                    <button type="button" data-target="input-pushups" data-add="30" class="quick-add py-2 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/40 text-orange-300 text-xs font-bold active:scale-95 transition">+30</button>
+                    <button type="button" data-target="input-pushups" data-reset="true" class="quick-add py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 text-xs font-bold active:scale-95 transition">0</button>
+                </div>
+            </div>
+
+            <!-- Squats Input -->
+            <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-700/50 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <label for="input-squats" class="text-xs font-bold text-blue-400">🦵 Squats</label>
+                    <input type="number" id="input-squats" min="0" value="0" class="w-20 text-right bg-slate-800 text-white font-bold text-sm px-3 py-1.5 rounded-xl border border-slate-600 focus:outline-none focus:border-blue-400">
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button type="button" data-target="input-squats" data-add="5" class="quick-add py-2 rounded-xl bg-slate-800 hover:bg-blue-500/20 border border-slate-700 text-blue-300 text-xs font-bold active:scale-95 transition">+5</button>
+                    <button type="button" data-target="input-squats" data-add="10" class="quick-add py-2 rounded-xl bg-slate-800 hover:bg-blue-500/20 border border-slate-700 text-blue-300 text-xs font-bold active:scale-95 transition">+10</button>
+                    <button type="button" data-target="input-squats" data-add="30" class="quick-add py-2 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/40 text-blue-300 text-xs font-bold active:scale-95 transition">+30</button>
+                    <button type="button" data-target="input-squats" data-reset="true" class="quick-add py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 text-xs font-bold active:scale-95 transition">0</button>
+                </div>
+            </div>
+
+            <!-- Abs Input -->
+            <div class="bg-slate-900/60 p-3 rounded-2xl border border-slate-700/50 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <label for="input-abs" class="text-xs font-bold text-emerald-400">🔥 Abdos</label>
+                    <input type="number" id="input-abs" min="0" value="0" class="w-20 text-right bg-slate-800 text-white font-bold text-sm px-3 py-1.5 rounded-xl border border-slate-600 focus:outline-none focus:border-emerald-400">
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button type="button" data-target="input-abs" data-add="5" class="quick-add py-2 rounded-xl bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 text-emerald-300 text-xs font-bold active:scale-95 transition">+5</button>
+                    <button type="button" data-target="input-abs" data-add="10" class="quick-add py-2 rounded-xl bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 text-emerald-300 text-xs font-bold active:scale-95 transition">+10</button>
+                    <button type="button" data-target="input-abs" data-add="30" class="quick-add py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold active:scale-95 transition">+30</button>
+                    <button type="button" data-target="input-abs" data-reset="true" class="quick-add py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 text-xs font-bold active:scale-95 transition">0</button>
+                </div>
+            </div>
+
+            <button id="btn-save" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 via-amber-500 to-emerald-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-orange-500/20 hover:brightness-110 active:scale-[0.98] transition">
+                Valider / Enregistrer
+            </button>
+        </section>
+
+        <!-- Tab Content: Recent History -->
+        <section id="panel-history" class="hidden rounded-3xl p-4 bg-slate-800/70 border border-slate-700/70 space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-white">7 derniers jours saisis</h2>
+                <span class="text-[11px] text-slate-400">Appuie pour modifier</span>
+            </div>
+            <div id="history-list" class="space-y-2.5">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="w-full max-w-sm rounded-3xl bg-slate-800 border border-slate-700 p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Paramètres</h3>
+                <button id="btn-close-settings" class="p-1.5 rounded-xl bg-slate-700 text-slate-300 hover:text-white">
+                    ✕
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                <label for="setting-start-date" class="block text-xs font-semibold text-slate-300">Date de départ du défi</label>
+                <input type="date" id="setting-start-date" class="w-full bg-slate-900 text-white text-sm px-3 py-2.5 rounded-xl border border-slate-700 focus:outline-none focus:border-orange-500">
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    Par défaut : 1er janvier 2026. Tu peux mettre la date d'aujourd'hui pour démarrer sans retard !
+                </p>
+                <button id="btn-set-today" class="w-full py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold text-emerald-300 transition">
+                    Démarrer aujourd'hui
+                </button>
+            </div>
+
+            <div class="pt-2 border-t border-slate-700 flex gap-2">
+                <button id="btn-save-settings" class="flex-1 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold text-xs transition">
+                    Sauvegarder
+                </button>
+                <button id="btn-reset-all" class="px-3 py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 font-bold text-xs transition">
+                    Réinitialiser
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast / Message Box -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-slate-700 text-xs font-semibold text-white shadow-2xl">
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // Constants
+            const DAILY_GOAL = 30;
+            const ANNUAL_GOAL = 30 * 365; // 10 950
+            const STORAGE_KEY = 'defi_30x30x30_v1';
+
+            // State
+            let state = {
+                startDate: `${new Date().getFullYear()}-01-01`,
+                entries: {} // { 'YYYY-MM-DD': { pushups: 30, squats: 30, abs: 30 } }
+            };
+
+            // Helpers for local YYYY-MM-DD
+            function getTodayStr() {
+                const now = new Date();
+                const y = now.getFullYear();
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const d = String(now.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            function parseDateStr(str) {
+                const [y, m, d] = str.split('-').map(Number);
+                return new Date(y, m - 1, d);
+            }
+
+            function formatDisplayDate(str) {
+                const date = parseDateStr(str);
+                return date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+            }
+
+            // Load / Save
+            function loadState() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && typeof parsed === 'object') {
+                            state.startDate = parsed.startDate || `${new Date().getFullYear()}-01-01`;
+                            state.entries = parsed.entries || {};
+                        }
+                    }
+                } catch (e) {
+                    console.error('Erreur de chargement localStorage:', e);
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    console.error('Erreur de sauvegarde localStorage:', e);
+                }
+            }
+
+            // Toast notification (replaces alert)
+            let toastTimer = null;
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                el.textContent = msg;
+                el.classList.remove('hidden');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    el.classList.add('hidden');
+                }, 2600);
+            }
+
+            // Calculate days elapsed inclusive since startDate
+            function getDaysElapsed() {
+                const start = parseDateStr(state.startDate);
+                const today = parseDateStr(getTodayStr());
+                const diffMs = today.getTime() - start.getTime();
+                const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24)) + 1;
+                return Math.max(1, diffDays);
+            }
+
+            // Calculate totals & diffs
+            function computeStats() {
+                const days = getDaysElapsed();
+                const expectedEach = days * DAILY_GOAL;
+                const expectedTotal = expectedEach * 3;
+
+                let totalPushups = 0;
+                let totalSquats = 0;
+                let totalAbs = 0;
+
+                Object.values(state.entries).forEach(entry => {
+                    totalPushups += Number(entry.pushups) || 0;
+                    totalSquats += Number(entry.squats) || 0;
+                    totalAbs += Number(entry.abs) || 0;
+                });
+
+                const totalAll = totalPushups + totalSquats + totalAbs;
+
+                return {
+                    days,
+                    expectedEach,
+                    expectedTotal,
+                    totalPushups,
+                    totalSquats,
+                    totalAbs,
+                    totalAll,
+                    diffPushups: totalPushups - expectedEach,
+                    diffSquats: totalSquats - expectedEach,
+                    diffAbs: totalAbs - expectedEach,
+                    diffAll: totalAll - expectedTotal
+                };
+            }
+
+            // Format badge text & colors
+            function formatDiffBadge(diff) {
+                if (diff > 0) {
+                    return { text: `En avance (+${diff})`, cls: 'text-emerald-400', bg: 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300' };
+                } else if (diff < 0) {
+                    return { text: `En retard (${diff})`, cls: 'text-amber-400', bg: 'bg-amber-500/20 border border-amber-500/40 text-amber-300' };
+                }
+                return { text: 'À jour', cls: 'text-blue-400', bg: 'bg-blue-500/20 border border-blue-500/40 text-blue-300' };
+            }
+
+            // Update motivation banner
+            function updateMotivation(stats, context = {}) {
+                const banner = document.getElementById('motivation-banner');
+                const icon = document.getElementById('motivation-icon');
+                const title = document.getElementById('motivation-title');
+                const text = document.getElementById('motivation-text');
+
+                const { prevDiffAll = null, didExtraToday = false } = context;
+
+                // Reset classes
+                banner.className = 'rounded-3xl p-4 border shadow-lg transition-all duration-300';
+
+                // 1. Just caught up from behind!
+                if (prevDiffAll !== null && prevDiffAll < 0 && stats.diffAll >= 0) {
+                    banner.classList.add('bg-emerald-500/15', 'border-emerald-500/50', 'animate-soft-bounce');
+                    icon.textContent = '🎉';
+                    title.textContent = 'Retard totalement rattrapé !';
+                    text.textContent = 'Quel comeback incroyable ! Tu viens de repasser ' + (stats.diffAll > 0 ? `en avance (+${stats.diffAll})` : 'pile à jour') + '. Continue sur cette lancée !';
+                    return;
+                }
+
+                // 2. Ahead or did extra today
+                if (stats.diffAll > 0 || didExtraToday) {
+                    banner.classList.add('bg-emerald-500/10', 'border-emerald-500/40');
+                    icon.textContent = '🚀';
+                    title.textContent = didExtraToday ? 'Séance bonus validée !' : 'Tu es en avance sur l’objectif !';
+                    text.textContent = stats.diffAll > 0
+                        ? `Bravo champion(ne) ! Tu comptes +${stats.diffAll} répétitions d’avance. Tu construis un matelas en or pour la suite.`
+                        : 'Tu as dépassé les 30 du jour, quelle énergie ! Chaque rép supplémentaire te rapproche du sommet.';
+                    return;
+                }
+
+                // 3. Exactly on track
+                if (stats.diffAll === 0) {
+                    banner.classList.add('bg-blue-500/10', 'border-blue-500/40');
+                    icon.textContent = '🎯';
+                    title.textContent = 'Régularité parfaite !';
+                    text.textContent = 'Tu es pile à jour sur ton objectif annuel. La constance est la clé des plus grands résultats !';
+                    return;
+                }
+
+                // 4. Behind schedule (kind & encouraging)
+                banner.classList.add('bg-amber-500/10', 'border-amber-500/40');
+                icon.textContent = '💪';
+                title.textContent = 'Pas de pression, avance à ton rythme !';
+                text.textContent = `Il te reste ${Math.abs(stats.diffAll)} répétitions pour revenir à jour. Même une petite série aujourd'hui est une grande victoire !`;
+            }
+
+            // Render Dashboard
+            function render(motivationContext = {}) {
+                const stats = computeStats();
+
+                document.getElementById('days-elapsed').textContent = stats.days;
+                document.getElementById('expected-total').textContent = stats.expectedTotal.toLocaleString('fr-FR');
+
+                // Global badge
+                const gBadge = formatDiffBadge(stats.diffAll);
+                const globalEl = document.getElementById('global-badge');
+                globalEl.textContent = gBadge.text;
+                globalEl.className = `px-3 py-1 rounded-full text-xs font-bold ${gBadge.bg}`;
+
+                // Individual badges
+                const pBadge = formatDiffBadge(stats.diffPushups);
+                const sBadge = formatDiffBadge(stats.diffSquats);
+                const aBadge = formatDiffBadge(stats.diffAbs);
+
+                const elP = document.getElementById('badge-pushups');
+                elP.textContent = pBadge.text;
+                elP.className = `text-xs font-bold mt-1 ${pBadge.cls}`;
+
+                const elS = document.getElementById('badge-squats');
+                elS.textContent = sBadge.text;
+                elS.className = `text-xs font-bold mt-1 ${sBadge.cls}`;
+
+                const elA = document.getElementById('badge-abs');
+                elA.textContent = aBadge.text;
+                elA.className = `text-xs font-bold mt-1 ${aBadge.cls}`;
+
+                // Progress bars
+                const updateBar = (idPrefix, val) => {
+                    const pct = Math.min(100, (val / ANNUAL_GOAL) * 100);
+                    document.getElementById(`total-${idPrefix}`).textContent = val.toLocaleString('fr-FR');
+                    document.getElementById(`pct-${idPrefix}`).textContent = `${pct.toFixed(1).replace('.0', '')}%`;
+                    document.getElementById(`bar-${idPrefix}`).style.width = `${pct}%`;
+                };
+
+                updateBar('pushups', stats.totalPushups);
+                updateBar('squats', stats.totalSquats);
+                updateBar('abs', stats.totalAbs);
+
+                // Motivation banner
+                updateMotivation(stats, motivationContext);
+
+                // History list
+                renderHistory();
+            }
+
+            // Render last 7 entries
+            function renderHistory() {
+                const container = document.getElementById('history-list');
+                const dates = Object.keys(state.entries).sort().reverse().slice(0, 7);
+
+                if (dates.length === 0) {
+                    container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Aucune séance enregistrée pour le moment. C'est le moment de commencer !</p>`;
+                    return;
+                }
+
+                container.innerHTML = dates.map(date => {
+                    const e = state.entries[date];
+                    const p = Number(e.pushups) || 0;
+                    const s = Number(e.squats) || 0;
+                    const a = Number(e.abs) || 0;
+                    return `
+                        <div class="flex items-center justify-between bg-slate-900/70 p-3 rounded-2xl border border-slate-700/50">
+                            <div class="flex-1 min-w-0 cursor-pointer" data-edit-date="${date}">
+                                <p class="text-xs font-bold text-white capitalize">${formatDisplayDate(date)}</p>
+                                <div class="flex gap-3 mt-1 text-[11px] font-semibold">
+                                    <span class="text-orange-400">💪 ${p}</span>
+                                    <span class="text-blue-400">🦵 ${s}</span>
+                                    <span class="text-emerald-400">🔥 ${a}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" data-edit-date="${date}" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs" title="Modifier">
+                                    ✏️
+                                </button>
+                                <button type="button" data-delete-date="${date}" class="p-2 rounded-xl bg-red-500/15 hover:bg-red-500/30 text-red-300 text-xs" title="Supprimer">
+                                    🗑️
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                // Attach edit / delete handlers
+                container.querySelectorAll('[data-edit-date]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const d = btn.getAttribute('data-edit-date');
+                        loadDateIntoForm(d);
+                        switchTab('log');
+                    });
+                });
+
+                container.querySelectorAll('[data-delete-date]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const d = btn.getAttribute('data-delete-date');
+                        delete state.entries[d];
+                        saveState();
+                        render();
+                        if (document.getElementById('entry-date').value === d) {
+                            loadDateIntoForm(d);
+                        }
+                        showToast('Entrée supprimée');
+                    });
+                });
+            }
+
+            // Load a date's values into the form
+            function loadDateIntoForm(dateStr) {
+                document.getElementById('entry-date').value = dateStr;
+                const entry = state.entries[dateStr] || { pushups: 0, squats: 0, abs: 0 };
+                document.getElementById('input-pushups').value = entry.pushups;
+                document.getElementById('input-squats').value = entry.squats;
+                document.getElementById('input-abs').value = entry.abs;
+            }
+
+            // Tabs
+            function switchTab(tab) {
+                const isLog = tab === 'log';
+                document.getElementById('panel-log').classList.toggle('hidden', !isLog);
+                document.getElementById('panel-history').classList.toggle('hidden', isLog);
+
+                const tabLog = document.getElementById('tab-log');
+                const tabHist = document.getElementById('tab-history');
+
+                if (isLog) {
+                    tabLog.className = 'py-2.5 text-xs font-bold rounded-xl bg-slate-700 text-white shadow transition';
+                    tabHist.className = 'py-2.5 text-xs font-bold rounded-xl text-slate-400 hover:text-white transition';
+                } else {
+                    tabHist.className = 'py-2.5 text-xs font-bold rounded-xl bg-slate-700 text-white shadow transition';
+                    tabLog.className = 'py-2.5 text-xs font-bold rounded-xl text-slate-400 hover:text-white transition';
+                }
+            }
+
+            // Initialize Events
+            function init() {
+                loadState();
+                const today = getTodayStr();
+                loadDateIntoForm(today);
+                render();
+
+                // Date change reloads existing values for that day
+                document.getElementById('entry-date').addEventListener('change', (e) => {
+                    if (e.target.value) loadDateIntoForm(e.target.value);
+                });
+
+                // Quick add buttons
+                document.querySelectorAll('.quick-add').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const targetId = btn.getAttribute('data-target');
+                        const input = document.getElementById(targetId);
+                        if (btn.getAttribute('data-reset') === 'true') {
+                            input.value = 0;
+                        } else {
+                            const add = Number(btn.getAttribute('data-add')) || 0;
+                            const current = Number(input.value) || 0;
+                            input.value = current + add;
+                        }
+                    });
+                });
+
+                // Save entry
+                document.getElementById('btn-save').addEventListener('click', () => {
+                    const prevStats = computeStats();
+                    const dateStr = document.getElementById('entry-date').value || today;
+                    const pushups = Math.max(0, Number(document.getElementById('input-pushups').value) || 0);
+                    const squats = Math.max(0, Number(document.getElementById('input-squats').value) || 0);
+                    const abs = Math.max(0, Number(document.getElementById('input-abs').value) || 0);
+
+                    state.entries[dateStr] = { pushups, squats, abs };
+                    saveState();
+
+                    const didExtraToday = pushups > DAILY_GOAL || squats > DAILY_GOAL || abs > DAILY_GOAL;
+                    render({ prevDiffAll: prevStats.diffAll, didExtraToday });
+                    showToast('Séance enregistrée !');
+                });
+
+                // Tabs
+                document.getElementById('tab-log').addEventListener('click', () => switchTab('log'));
+                document.getElementById('tab-history').addEventListener('click', () => switchTab('history'));
+
+                // Settings Modal
+                const modal = document.getElementById('settings-modal');
+                const openModal = () => {
+                    document.getElementById('setting-start-date').value = state.startDate;
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                };
+                const closeModal = () => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                };
+
+                document.getElementById('btn-open-settings').addEventListener('click', openModal);
+                document.getElementById('btn-close-settings').addEventListener('click', closeModal);
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) closeModal();
+                });
+
+                document.getElementById('btn-set-today').addEventListener('click', () => {
+                    document.getElementById('setting-start-date').value = getTodayStr();
+                });
+
+                document.getElementById('btn-save-settings').addEventListener('click', () => {
+                    const newStart = document.getElementById('setting-start-date').value;
+                    if (newStart) {
+                        state.startDate = newStart;
+                        saveState();
+                        render();
+                        showToast('Date de départ mise à jour');
+                    }
+                    closeModal();
+                });
+
+                // Reset all (using two-step button text instead of confirm())
+                let resetConfirm = false;
+                const resetBtn = document.getElementById('btn-reset-all');
+                resetBtn.addEventListener('click', () => {
+                    if (!resetConfirm) {
+                        resetConfirm = true;
+                        resetBtn.textContent = 'Sûr ?';
+                        setTimeout(() => {
+                            resetConfirm = false;
+                            resetBtn.textContent = 'Réinitialiser';
+                        }, 3000);
+                        return;
+                    }
+                    state.entries = {};
+                    state.startDate = getTodayStr();
+                    saveState();
+                    loadDateIntoForm(getTodayStr());
+                    render();
+                    resetConfirm = false;
+                    resetBtn.textContent = 'Réinitialiser';
+                    closeModal();
+                    showToast('Données réinitialisées');
+                });
+            }
+
+            window.addEventListener('DOMContentLoaded', init);
+        })();
+    </script>
+</body>
+</html>
